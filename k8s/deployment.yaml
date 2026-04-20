@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: artis-argo-consumer
+  namespace: artis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: artis-argo-consumer
+  template:
+    metadata:
+      labels:
+        app: artis-argo-consumer
+    spec:
+      containers:
+        - name: consumer
+          image: artis/argo-consumer:v3
+          imagePullPolicy: Never
+          env:
+            - name: RABBITMQ_URL
+              value: amqp://guest:guest@rabbitmq.artis.svc.cluster.local:5672
+            - name: ARGO_URL
+              value: http://argo-server.argo.svc.cluster.local:2746
+            - name: ARGO_NAMESPACE
+              value: argo
+            - name: ARGO_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: argo-token
+                  key: token
